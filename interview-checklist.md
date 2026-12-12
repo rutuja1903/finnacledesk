@@ -34,12 +34,14 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 ## Your notes
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
+Module 1:
 
-1.
+1. used tenacity's decorator on an inner function, which automatically retries any exception uo to 3 times with ecponential backoffs.
 2.
 3.
-4.
+4 Include the error from the final attempt as The last exception usually has the most useful diagnostic information. Keeping it short (as the rules require) helps the handler turn it into a friendly reply. no validation or fallback values r taken care of, if they r missing the code fails rather than reporting wrong numbers.
+5.
 5.
 6.
-7.
+7.measures outside to capture the total user wait time including all retry delays, not just the successful call duration
 8.
