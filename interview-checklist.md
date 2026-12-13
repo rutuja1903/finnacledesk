@@ -49,3 +49,18 @@ Module 1:
 module 2:
 2. we cannot predict whether the AI's answer are right or wrong. So we need to go through the responses of AI, verify and check those answers to the expected answers and match with the requirements. 
 6. Chroma db is used, vectors, graphs
+
+
+Module 3a:
+1. The agent has a claims tool that the model can call to get the asker's own expense data only(no employee-ID input parameter) so that the sensitive data is restricted. The tool decides who can access what, not the AI prompt.
+3.The model cant see other employees' claim because the tool acceppts no employee-ID parameter and only return data for the asked_id passed in _meta. The 4 call limit stops a confused model from looping. A counter in the agent state is enforced that the routing egde checks before allowing model call. 
+5.Only the asker's own expense claims and the message text go to Gemini, never raw databases or other emplooyees' data. The API key stays in .env and never leaves the laptop
+7.Each answer to a claim question takes 2 AI calls and about 2-3 seconds total. The first call asks which tool to use, the tool runs, the second all answers from the results.
+8.I built the claim tool and the agent loop that routes between model and tool nodes and conditional routing.
+
+Module 3b:
+1. The guard runs before the agent and uses regex to find staff IDs in the message, if any ID belongs to someone else, the message is refused before reaching the AI. This layering keeps privacy enforcement in code in the form of a regex check rather than relying on the model to follow instructions.
+3 The moodel never sees questions about other employees' claims because the guard detects them first and returns a refusal. The 4 call limit is enforced by the rounting edge checking before allowing another model call, stopping infinite loops.
+6 the agent iis a LangGraph StateGraph: model step -> conditional routing edge->tool step->back to model step-> or end
+7 first call decides to search the handbook, search runs, second call answers. Refused messages take 0 calls and <100ms (guard rejects before agent runs).
+8 I built guard using regex \b[Ee]\d{3}\b to detect staff IDs, and agent.aswer() with the LangGraph StateGraph including model/tool modes and routing logic.This gives files provided the model and tool call helpers, the core agent loop was my work. 
