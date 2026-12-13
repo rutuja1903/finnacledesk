@@ -45,3 +45,7 @@ Module 1:
 6.
 7.measures outside to capture the total user wait time including all retry delays, not just the successful call duration
 8.
+
+module 2:
+2. we cannot predict whether the AI's answer are right or wrong. So we need to go through the responses of AI, verify and check those answers to the expected answers and match with the requirements. 
+6. Chroma db is used, vectors, graphs
