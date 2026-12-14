@@ -47,8 +47,10 @@ Module 1:
 8.
 
 module 2:
-2. we cannot predict whether the AI's answer are right or wrong. So we need to go through the responses of AI, verify and check those answers to the expected answers and match with the requirements. 
-6. Chroma db is used, vectors, graphs
+2. after the AI cites a rule id like "FIN-001", the code verifies that ID was actually in the search results, rejecting any made-up IDs the model hallucinates.
+6. Module 2 uses vector embeddings in ChromeDB for semantic search to find relevant rules by meaning rather tha keyword matching, and a set of rule IDs from the results than keyword matching, and a set of rule IDs from the results for O(1) verification that citied rules are real.
+7. A handbook question lke"What is my meal limit?" takes 2 AI calls and 1902 total tokens, first call decides to search, search runs and finds 5 passages with score 0.71, second call answers with citation.
+8.i built handbook_search.py with the vector embedding and top-k retrieval logic, and the rule-ID verification in handler.py that removes hallucination citation.
 
 
 Module 3a:
@@ -64,3 +66,12 @@ Module 3b:
 6 the agent iis a LangGraph StateGraph: model step -> conditional routing edge->tool step->back to model step-> or end
 7 first call decides to search the handbook, search runs, second call answers. Refused messages take 0 calls and <100ms (guard rejects before agent runs).
 8 I built guard using regex \b[Ee]\d{3}\b to detect staff IDs, and agent.aswer() with the LangGraph StateGraph including model/tool modes and routing logic.This gives files provided the model and tool call helpers, the core agent loop was my work. 
+
+Module 4:
+3 the model never makes the approve/refuse decision - that logic is pure python in decide_claim() checking three rules in code (FIN-001 meal limit, FIN-003 deadline, FIN-008 duplicates) Anything unclear goes to manager review, never auto-approval, enforcing the principle that money decisions stay in code.
+
+6  Data structure? Module 4 uses a set of (normalized_vendor, date) tuples built from earlier claims, so duplicate detection is O(1) lookup per claim, however many claims exist. Vendor names are normalized (uppercase, single spaces) so "Cafe Aroma" matches "CAFE AROMA".
+
+7  Cost and speed? Filing RC-14 takes 0 AI calls for the decision (the receipt read was 1 call, then decide_claim() runs in pure Python). The claim (₹1,800 meal on 2026-12-08) passed all three rules and was approved automatically (AUTO-001) in <100ms with 6 checks.
+
+8  What you built? I built decide_claim() in claim_rules.py with the three-rule logic, duplicate set construction, and priority enforcement (FIN-008 > FIN-003 > FIN-001 when multiple fail). The rule card loading and AUTO-001 guardrails in claim_decision.py were given.
