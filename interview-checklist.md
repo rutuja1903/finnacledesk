@@ -82,3 +82,12 @@ Module 5:
 6 Module 5 uses HMAC-SHA256 signatures on tokens and a conditional UPDATE in the database: the signature prevents link forgery (changing even one character breaks it), and the guarded WHERE claude ensures the first decision wins in a race condition.
 
 8 I built all four functions in Links.py (sign(), make_token(), check_token(), record_decision() using hmac.compare_digest for timing-safe comparision and SQLite's atomic UPDATE to enforce "first click wins", approvals.py manages the transaction and links expire after 48 hours using real UTC time.
+
+Module 6:
+1 The desk has a web chat on the front end, a handler that routes between AI and tools in the middle, and a claims database with approval links in the back. We kept it this way because separating concerns means the AI can't accidentally approve claims—that logic stays pure Python in the decision layer.
+
+2 We record Gemini's answers once during development, then replay them in CI so every test run gives identical results without burning API quota. The hallucination check catches made-up rule IDs before they reach users.
+
+7 A typical claim question takes about 3 seconds end-to-end, with 2 AI calls and roughly 2000 tokens. The first call decides which tool to use, then the tool fetches data, then the second call answers. Filing a receipt with automatic approval costs basically nothing because it's pure Python checks—no AI involved.
+
+8 I built the eval cases for automatic approval and hidden instruction detection, mapping the manual checks we did in Modules 2–5 into scenarios that run automatically. Kiro suggested adding a rule-card parameter to test dynamic thresholds, which I didn't do because the fixed card is simpler and catches the real bugs we care about.
